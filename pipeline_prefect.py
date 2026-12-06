@@ -222,8 +222,29 @@ def all_flow():
     evaluate_task(model, x_test, y_test)
 
 
+@flow(name="api")
+def api_flow():
+    """Flow : démarrage de l'API FastAPI avec Uvicorn."""
+    get_run_logger().info("Démarrage de l'API FastAPI sur le port 8000")
+
+    subprocess.run(  # nosec B603
+        [
+            sys.executable,
+            "-m",
+            "uvicorn",
+            "app:app",
+            "--host",
+            "127.0.0.1",
+            "--port",
+            "8000",
+        ],
+        check=True,
+    )
+
+
 FLOWS = {
     "all": all_flow,
+    "api": api_flow,
     "install": install_flow,
     "code": code_flow,
     "train": train_flow,
