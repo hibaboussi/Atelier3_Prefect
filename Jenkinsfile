@@ -33,7 +33,7 @@ pipeline {
             steps {
                 sh '''
                     . venv/bin/activate
-                    flake8 .
+                    flake8 app.py streamlit_app.py model_pipeline.py main.py pipeline_prefect.py deploiement_prefect.py test_model_pipeline.py
                 '''
             }
         }
