@@ -19,22 +19,24 @@ from model_pipeline import (
 def make_csv(path, n=100):
     """Crée un CSV factice au format Churn_Modelling."""
     rng = np.random.default_rng(0)
-    df = pd.DataFrame({
-        "RowNumber": range(1, n + 1),
-        "CustomerId": range(1000, 1000 + n),
-        "Surname": ["X"] * n,
-        "CreditScore": rng.integers(300, 850, n),
-        "Geography": ["France"] * n,
-        "Gender": rng.choice(["Male", "Female"], n),
-        "Age": rng.integers(18, 80, n),
-        "Tenure": rng.integers(0, 10, n),
-        "Balance": rng.random(n) * 100000,
-        "NumOfProducts": rng.integers(1, 4, n),
-        "HasCrCard": rng.integers(0, 2, n),
-        "IsActiveMember": rng.integers(0, 2, n),
-        "EstimatedSalary": rng.random(n) * 100000,
-        "Exited": rng.integers(0, 2, n),
-    })
+    df = pd.DataFrame(
+        {
+            "RowNumber": range(1, n + 1),
+            "CustomerId": range(1000, 1000 + n),
+            "Surname": ["X"] * n,
+            "CreditScore": rng.integers(300, 850, n),
+            "Geography": ["France"] * n,
+            "Gender": rng.choice(["Male", "Female"], n),
+            "Age": rng.integers(18, 80, n),
+            "Tenure": rng.integers(0, 10, n),
+            "Balance": rng.random(n) * 100000,
+            "NumOfProducts": rng.integers(1, 4, n),
+            "HasCrCard": rng.integers(0, 2, n),
+            "IsActiveMember": rng.integers(0, 2, n),
+            "EstimatedSalary": rng.random(n) * 100000,
+            "Exited": rng.integers(0, 2, n),
+        }
+    )
     df.to_csv(path, index=False)
 
 
@@ -123,8 +125,14 @@ def test_predict_normal(tmp_path):
     features = pd.DataFrame(
         [[600, 0, 35, 5, 50000, 2, 1, 1, 75000]],
         columns=[
-            "CreditScore", "Gender", "Age", "Tenure", "Balance",
-            "NumOfProducts", "HasCrCard", "IsActiveMember",
+            "CreditScore",
+            "Gender",
+            "Age",
+            "Tenure",
+            "Balance",
+            "NumOfProducts",
+            "HasCrCard",
+            "IsActiveMember",
             "EstimatedSalary",
         ],
     )
