@@ -3,10 +3,12 @@
 import requests
 import streamlit as st
 
-API_URL = "http://127.0.0.1:8000"
+API_URL = "http://api:8000"
 
 st.set_page_config(
-    page_title="Prédiction du Churn Bancaire", page_icon="🏦", layout="centered"
+    page_title="Prédiction du Churn Bancaire",
+    page_icon="🏦",
+    layout="centered",
 )
 
 st.title("🏦 Prédiction du départ des clients bancaires")
@@ -31,14 +33,16 @@ st.divider()
 
 # Formulaire de saisie
 with st.form("customer_form"):
-
     st.subheader("Informations du client")
 
     col1, col2 = st.columns(2)
 
     with col1:
         credit_score = st.number_input(
-            "Credit Score", min_value=300, max_value=900, value=650
+            "Credit Score",
+            min_value=300,
+            max_value=900,
+            value=650,
         )
 
         gender_label = st.selectbox("Gender", ["Female", "Male"])
@@ -48,12 +52,18 @@ with st.form("customer_form"):
         tenure = st.number_input("Tenure", min_value=0, max_value=10, value=5)
 
         balance = st.number_input(
-            "Balance", min_value=0.0, max_value=250000.0, value=50000.0
+            "Balance",
+            min_value=0.0,
+            max_value=250000.0,
+            value=50000.0,
         )
 
     with col2:
         num_products = st.number_input(
-            "Number of Products", min_value=1, max_value=4, value=2
+            "Number of Products",
+            min_value=1,
+            max_value=4,
+            value=2,
         )
 
         has_card_label = st.selectbox("Has Credit Card?", ["Yes", "No"])
@@ -61,14 +71,19 @@ with st.form("customer_form"):
         active_label = st.selectbox("Is Active Member?", ["Yes", "No"])
 
         salary = st.number_input(
-            "Estimated Salary", min_value=0.0, max_value=200000.0, value=75000.0
+            "Estimated Salary",
+            min_value=0.0,
+            max_value=200000.0,
+            value=75000.0,
         )
 
-    submitted = st.form_submit_button("🔍 Prédire", use_container_width=True)
+    submitted = st.form_submit_button(
+        "🔍 Prédire",
+        use_container_width=True,
+    )
 
 # Envoi des données à FastAPI
 if submitted:
-
     customer_data = {
         "CreditScore": credit_score,
         "Gender": 0 if gender_label == "Female" else 1,
@@ -83,9 +98,10 @@ if submitted:
 
     try:
         with st.spinner("Prédiction en cours..."):
-
             response = requests.post(
-                f"{API_URL}/predict", json=customer_data, timeout=10
+                f"{API_URL}/predict",
+                json=customer_data,
+                timeout=10,
             )
 
         if response.status_code == 200:
@@ -101,7 +117,10 @@ if submitted:
                 st.metric("Prédiction", "0 - Client fidèle")
 
         elif response.status_code == 422:
-            st.error("Les données saisies ne respectent pas les règles de validation.")
+            st.error(
+                "Les données saisies ne respectent pas "
+                "les règles de validation."
+            )
             st.write(response.json())
 
         else:
@@ -109,7 +128,10 @@ if submitted:
             st.write(response.text)
 
     except requests.exceptions.ConnectionError:
-        st.error("Impossible de contacter l'API. Vérifiez qu'elle est démarrée.")
+        st.error(
+            "Impossible de contacter l'API. "
+            "Vérifiez qu'elle est démarrée."
+        )
 
     except requests.exceptions.Timeout:
         st.error("L'API met trop de temps à répondre.")

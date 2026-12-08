@@ -5,18 +5,17 @@ import subprocess  # nosec B404
 import sys
 from pathlib import Path
 
-from prefect import flow, task, get_run_logger
+from prefect import flow, get_run_logger, task
 
 from model_pipeline import (
-    prepare_data,
-    train_model,
     evaluate_model,
-    save_model,
     load_model,
     predict,
+    prepare_data,
+    save_model,
+    train_model,
 )
 
-# Seuls ces fichiers sont analysés (qualité / sécurité) : plus rapide
 FILES = ["model_pipeline.py", "main.py", "pipeline_prefect.py"]
 TEST_FILE = "test_model_pipeline.py"
 
@@ -84,16 +83,24 @@ def run_cmd(cmd, check=True):
     logger = get_run_logger()
     logger.info("Commande : %s", " ".join(cmd))
     result = subprocess.run(  # nosec B603
-        cmd, capture_output=True, text=True, check=False
+        cmd,
+        capture_output=True,
+        text=True,
+        check=False,
     )
+
     for line in (result.stdout + result.stderr).splitlines():
         logger.info(line)
+
     if check and result.returncode != 0:
         raise RuntimeError(f"Échec ({result.returncode}) : {' '.join(cmd)}")
+
     return result.returncode
 
 
 # ---------------------------------------------------------------- TASKS
+
+
 @task(name="install_dependencies")
 def install_dependencies():
     """Installe les dépendances depuis requirements.txt."""
@@ -102,35 +109,45 @@ def install_dependencies():
 
 @task(name="format_code")
 def format_code():
-    """Formate le code avec black."""
+    """Formate le code avec Black."""
     run_cmd([sys.executable, "-m", "black", *FILES])
 
 
 @task(name="quality_code")
 def quality_code():
-    """Vérifie la qualité du code avec flake8 (avertissement seulement)."""
+    """Vérifie la qualité du code avec Flake8."""
     code = run_cmd(
-        [sys.executable, "-m", "flake8", "--max-line-length=100", *FILES],
+        [
+            sys.executable,
+            "-m",
+            "flake8",
+            "--max-line-length=100",
+            *FILES,
+        ],
         check=False,
     )
     if code != 0:
-        get_run_logger().warning("flake8 a trouvé des problèmes de qualité")
+        get_run_logger().warning("Flake8 a trouvé des problèmes de qualité")
 
 
 @task(name="security_code")
 def security_code():
-    """Analyse la sécurité du code avec bandit (avertissement seulement)."""
-    code = run_cmd([sys.executable, "-m", "bandit", "-q", *FILES], check=False)
+    """Analyse la sécurité du code avec Bandit."""
+    code = run_cmd(
+        [sys.executable, "-m", "bandit", "-q", *FILES],
+        check=False,
+    )
     if code != 0:
-        get_run_logger().warning("bandit a trouvé des problèmes de sécurité")
+        get_run_logger().warning("Bandit a trouvé des problèmes de sécurité")
 
 
 @task(name="unit_tests")
 def unit_tests():
-    """Crée un exemple de test unitaire (s'il n'existe pas) puis lance pytest."""
+    """Crée les tests s'ils n'existent pas, puis lance Pytest."""
     if not Path(TEST_FILE).exists():
         Path(TEST_FILE).write_text(TEST_CODE, encoding="utf-8")
         get_run_logger().info("Fichier %s créé", TEST_FILE)
+
     run_cmd([sys.executable, "-m", "pytest", "-q", TEST_FILE])
 
 
@@ -169,11 +186,16 @@ def predict_task():
     """Prédit le churn pour un client exemple."""
     sample = [[850, 0, 43, 2, 125510.82, 1, 1, 1, 79084.10]]
     result = predict(sample)
-    get_run_logger().info("Prédiction (1 = churn, 0 = reste) : %s", result)
+    get_run_logger().info(
+        "Prédiction (1 = churn, 0 = reste) : %s",
+        result,
+    )
     return result
 
 
 # ---------------------------------------------------------------- FLOWS
+
+
 @flow(name="install")
 def install_flow():
     """Flow : installation des dépendances."""
@@ -190,22 +212,6 @@ def code_flow():
     unit_tests()
 
 
-@flow(name="train")
-def train_flow():
-    """Flow : préparation des données + entraînement + sauvegarde."""
-    x_train, x_test, y_train, y_test = prepare_task()
-    model = train_task(x_train, y_train)
-    save_task(model)
-
-
-@flow(name="evaluate")
-def evaluate_flow():
-    """Flow : chargement du modèle + évaluation."""
-    x_train, x_test, y_train, y_test = prepare_task()
-    model = load_task()
-    evaluate_task(model, x_test, y_test)
-
-
 @flow(name="predict")
 def predict_flow():
     """Flow : prédiction avec le modèle sauvegardé."""
@@ -214,11 +220,27 @@ def predict_flow():
 
 @flow(name="all")
 def all_flow():
-    """Flow complet : code -> préparation -> entraînement -> sauvegarde -> évaluation."""
+    """Flow complet : code, préparation, entraînement et évaluation."""
     code_flow()
     x_train, x_test, y_train, y_test = prepare_task()
     model = train_task(x_train, y_train)
     save_task(model)
+    evaluate_task(model, x_test, y_test)
+
+
+@flow(name="train")
+def train_flow():
+    """Flow : préparation des données, entraînement et sauvegarde."""
+    x_train, x_test, y_train, y_test = prepare_task()
+    model = train_task(x_train, y_train)
+    save_task(model)
+
+
+@flow(name="evaluate")
+def evaluate_flow():
+    """Flow : chargement du modèle et évaluation."""
+    x_train, x_test, y_train, y_test = prepare_task()
+    model = load_task()
     evaluate_task(model, x_test, y_test)
 
 
@@ -252,6 +274,7 @@ FLOWS = {
     "evaluate": evaluate_flow,
     "predict": predict_flow,
 }
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Pipeline Prefect")

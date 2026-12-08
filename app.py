@@ -73,5 +73,6 @@ def predict_customer(customer: CustomerData):
 
     except Exception as error:
         raise HTTPException(
-            status_code=500, detail=f"Erreur lors de la prédiction : {str(error)}"
-        )
+            status_code=500,
+            detail=f"Erreur lors de la prédiction : {str(error)}",
+        ) from error

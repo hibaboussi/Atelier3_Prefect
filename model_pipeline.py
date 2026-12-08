@@ -1,4 +1,5 @@
-"""Pipeline ML modulaire - Prédiction du churn bancaire (Churn_Modelling.csv)."""
+"""Pipeline ML modulaire - Prédiction du churn bancaire.
+Utilise le fichier Churn_Modelling.csv."""
 
 import joblib
 import pandas as pd
