@@ -118,7 +118,8 @@ if submitted:
 
         elif response.status_code == 422:
             st.error(
-                "Les données saisies ne respectent pas " "les règles de validation."
+                "Les données saisies ne respectent pas "
+                "les règles de validation."
             )
             st.write(response.json())
 
@@ -127,7 +128,10 @@ if submitted:
             st.write(response.text)
 
     except requests.exceptions.ConnectionError:
-        st.error("Impossible de contacter l'API. " "Vérifiez qu'elle est démarrée.")
+        st.error(
+            "Impossible de contacter l'API. "
+            "Vérifiez qu'elle est démarrée."
+        )
 
     except requests.exceptions.Timeout:
         st.error("L'API met trop de temps à répondre.")
