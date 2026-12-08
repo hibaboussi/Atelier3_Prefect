@@ -129,8 +129,7 @@ if submitted:
 
     except requests.exceptions.ConnectionError:
         st.error(
-            "Impossible de contacter l'API. "
-            "Vérifiez qu'elle est démarrée."
+            "Impossible de contacter l'API. " "Vérifiez qu'elle est démarrée."
         )
 
     except requests.exceptions.Timeout:

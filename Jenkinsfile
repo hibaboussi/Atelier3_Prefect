@@ -24,7 +24,7 @@ pipeline {
             steps {
                 sh '''
                     . venv/bin/activate
-                    black --check .
+                    black --check --line-length 79 .
                 '''
             }
         }
